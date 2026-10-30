@@ -16,10 +16,10 @@
       </SelectionState>
       <SelectionState runConfigName="main">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-10-13T01:21:24.569171900Z">
+        <DropdownSelection timestamp="2026-10-13T12:59:45.327051100Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="Default" identifier="serial=emulator-5554;connection=93944ba2" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\johnc\.android\avd\36_Pokeman_App.avd" />
             </handle>
           </Target>
         </DropdownSelection>
