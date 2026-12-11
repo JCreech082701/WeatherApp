@@ -6,8 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.weatherapp.models.CurrentWeather
-import com.example.weatherapp.data.//placeholderapi
+import com.example.weatherapp.BuildConfig
+import com.example.weatherapp.data.dao.Weather
+import com.example.weatherapp.data.dao.WeatherApi
 import kotlinx.coroutines.launch
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -20,22 +21,35 @@ class MainViewModel : ViewModel() {
     var error by mutableStateOf<String?>(null)
         private set
 
-    // Implement the PokemonApi with Retrofit builder
+    // Halifax, Nova Scotia (latitude,longitude so the API can't confuse it with another Halifax)
+    private val location = "44.6488,-63.5752"
+
+    // Implement the WeatherApi with Retrofit builder
     private val api = Retrofit.Builder()
-        .baseUrl("https://pokeapi.co/") // API hostname
+        .baseUrl("https://api.weatherapi.com/") // API hostname
         .addConverterFactory(GsonConverterFactory.create())
         .build()
-        .create(PokemonApi::class.java) // Interface
+        .create(WeatherApi::class.java) // Interface
 
-    fun searchPokemon(name: String) {
+    // Load the weather as soon as the app opens
+    init {
+        getWeather()
+    }
+
+    fun getWeather() {
+        if (BuildConfig.WEATHER_API_KEY.isBlank()) {
+            error = "Missing API key. Add WEATHER_API_KEY=... to local.properties."
+            return
+        }
+
         // Launch co-routine
         viewModelScope.launch {
             try {
-                pokemon = api.searchPokemon(name)
-                error = null;
-            } catch(e: Exception){
-                Log.e("MainViewModel",e.toString())
-                error = "The Pokemon $name was not found. Try again!"
+                weather = api.getForecast(BuildConfig.WEATHER_API_KEY, location)
+                error = null
+            } catch (e: Exception) {
+                Log.e("MainViewModel", e.toString())
+                error = "Could not load the weather. Check your internet connection and try again."
             }
         }
     }

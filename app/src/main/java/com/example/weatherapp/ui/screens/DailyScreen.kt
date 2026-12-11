@@ -8,17 +8,27 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.weatherapp.models.DailyForecast
+import com.example.weatherapp.models.toDailyForecasts
+import com.example.weatherapp.ui.MainViewModel
 import com.example.weatherapp.ui.components.DayCard
+import com.example.weatherapp.ui.components.LoadingOrError
 
 @Composable
-fun DailyScreen(days: List<DailyForecast>, modifier: Modifier) {
+fun DailyScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
+    val weather = viewModel.weather
+
+    // No data yet: show a spinner, or the error with a retry button
+    if (weather == null) {
+        LoadingOrError(viewModel.error, onRetry = { viewModel.getWeather() }, modifier = modifier)
+        return
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(days) { day ->
+        items(weather.toDailyForecasts()) { day ->
             DayCard(day)
         }
     }
